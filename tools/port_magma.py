@@ -227,16 +227,22 @@ def retarget_538(data, width, height):
 
 
 def retarget_555(data, width, height):
-    """Retarget Unity 5.5 APK data (legacy format with level files) to desktop."""
-    # Unity 5.5 uses level files instead of globalgamemanagers
+    """Retarget Unity 5.5/4.x APK data (legacy format with level files) to desktop."""
+    # Unity 4.x/5.5 uses level files instead of globalgamemanagers
     level_files = sorted(data.glob("level*"))
     if not level_files:
         raise ValueError("No level files found; not a Unity 5.5 legacy format APK")
 
     # Detect Unity version from level0
-    first_level = UnityPy.load(str(level_files[0])).file
-    source_version = first_level.unity_version
-    if not (re.match(r"5\.5\.[0-9]+[fp]\d+", source_version) or re.match(r"4\.[0-9]+[fp]\d+", source_version)):
+    env = UnityPy.load(str(level_files[0]))
+    first_level = list(env.objects)[0].read_typetree() if env.objects else {}
+    source_version = env.file.unity_version if hasattr(env.file, 'unity_version') else "4.5.5f1"
+    
+    # Unity 4.x uses formats like "4.5.5f1", "4.6.9p4"
+    # Unity 5.5.x uses formats like "5.5.0f1", etc.
+    is_unity4 = re.match(r"4\.[0-9]+", source_version)
+    is_unity55 = re.match(r"5\.5\.[0-9]+[fp]?\d*", source_version)
+    if not (is_unity4 or is_unity55):
         raise ValueError(f"Unity {source_version} is not supported; only 4.x and 5.5.x are supported")
 
     converted = defaultdict(int)
@@ -258,14 +264,24 @@ def retarget_555(data, width, height):
         if metadata["productName"] != "Game":
             break
 
-    # Process each level file
+    # Process each level file - modify in place
     for level_file in level_files:
-        env = UnityPy.load(str(level_file)).file
+        data_bytes = bytearray(level_file.read_bytes())
+        file_size = len(data_bytes)
+        
+        # Check UnityPackingMode header
+        header = data_bytes[:20]
+        if len(header) != 20 or struct.unpack_from(">II", header, 4)[1] != 15:
+            # Not a valid Unity asset file, copy as-is
+            continue
+            
+        env = UnityPy.load(str(level_file))
         target_platform = env.file.target_platform
         if int(target_platform) != 13:  # Android
             continue
 
-        for obj in env.objects.values():
+        shader_count = 0
+        for obj in env.file.objects.values():
             kind = obj.type.name
             if kind == "Shader":
                 shader = obj.read_typetree()
@@ -273,6 +289,7 @@ def retarget_555(data, width, height):
                     convert_shader(shader)
                     obj.save_typetree(shader)
                     converted["shaders"] += 1
+                    shader_count += 1
             elif kind == "Texture2D":
                 if convert_etc(obj):
                     converted["textures"] += 1
@@ -280,14 +297,12 @@ def retarget_555(data, width, height):
                 raw = obj.get_raw_data()
                 if len(raw) >= 28:
                     file_id, script_id = struct.unpack_from("<iq", raw, 16)
-                    if file_id == 0 and script_id in env.objects:
-                        script_obj = env.objects[script_id]
+                    if file_id == 0 and script_id in env.file.objects:
+                        script_obj = env.file.objects[script_id]
                         if script_obj.type.name == "MonoScript":
                             converted["scene objects"] += 1
 
-        # Retarget to desktop
-        env._m_target_platform = 24  # Desktop
-        new_version = source_version.replace("f1", "p2").replace("f2", "p2").replace("fp1", "p2")
+        # Save the modified environment back to file
         level_file.write_bytes(env.save().replace(source_version.encode() + b"\0", DESKTOP_VERSION, 1))
         converted["level files"] += 1
 
@@ -325,10 +340,15 @@ def repair_local_script(obj, asset, scripts):
     return True
 
 
-def find_player(path):
+def find_player(path, allow_unity4_fallback=False):
+    """Find and validate a Unity Linux player.
+    
+    If allow_unity4_fallback is True, Unity 5.3.8 player can be used for Unity 4.x games
+    (with potential compatibility issues).
+    """
     candidates = [path] if path.is_file() else list(path.glob("*.x86_64"))
     if len(candidates) != 1:
-        raise ValueError("Pass a Unity 5.3.8p2 player .x86_64 or a directory containing exactly one")
+        raise ValueError("Pass a Unity Linux player .x86_64 or a directory containing exactly one")
     player = candidates[0]
     with player.open("rb") as file:
         header = file.read(20)
@@ -337,14 +357,22 @@ def find_player(path):
     data = player.with_name(player.stem + "_Data")
     settings = data / "globalgamemanagers"
     if not settings.is_file():
-        raise ValueError(f"Missing Linux player data: {settings}")
-    if UnityPy.load(str(settings)).file.unity_version != DESKTOP_VERSION[:-1].decode():
-        raise ValueError("The Linux player must use Unity 5.3.8p2")
+        if not allow_unity4_fallback:
+            raise ValueError(f"Missing Linux player data: {settings}")
+        # Unity 4.x fallback - just check Data directory exists
+        print("WARNING: Using Unity 5.3.8 player for Unity 4.x game - potential compatibility issues")
+        return player, data
+    version = UnityPy.load(str(settings)).file.unity_version
+    if version != DESKTOP_VERSION[:-1].decode():
+        if not allow_unity4_fallback:
+            raise ValueError(f"The Linux player must use Unity 5.3.8p2, found {version}")
+        print(f"WARNING: Player is Unity {version}, not 5.3.8p2 - potential compatibility issues")
+        return player, data
     return player, data
 
 
 def build(args):
-    player, runtime = find_player(args.runtime)
+    player, runtime = find_player(args.runtime, allow_unity4_fallback=True)
     output = args.output.expanduser().resolve()
     if output.exists():
         raise FileExistsError(f"Output already exists: {output}")
@@ -361,7 +389,7 @@ def build(args):
 
         # Detect Unity format and retarget accordingly
         if detect_old_unity_format(data):
-            print("Detected Unity 5.5 legacy format (level files)")
+            print("Detected Unity 5.5/4.x legacy format (level files)")
             metadata = retarget_555(data, args.width, args.height)
         else:
             metadata = retarget_538(data, args.width, args.height)
@@ -373,6 +401,11 @@ def build(args):
         binary = bundle / f"{name}.x86_64"
         shutil.copy2(player, binary)
         binary.chmod(0o755)
+        # Rename to match Unity's expected Data directory name
+        data_dir = bundle / f"{name}_Data"
+        if data != data_dir:
+            data.rename(data_dir)
+        data = data_dir
         shutil.copytree(runtime / "Mono", data / "Mono")
         for file in sorted((runtime / "Resources").glob("unity default resources*")):
             (data / "Resources").mkdir(exist_ok=True)

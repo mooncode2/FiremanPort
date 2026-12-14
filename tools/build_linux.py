@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 import lz4.block
 import UnityPy
+from build_desktop import install as install_desktop
 from UnityPy.enums import TextureFormat
 from UnityPy.export.Texture2DConverter import parse_image_data
 
@@ -221,6 +222,7 @@ def build(ipa_path, apk_path, player, output, dotnet):
                         "--artifacts-path", str(work / "compiler"), "-p:NuGetAudit=false"], check=True)
         patcher = work / "compiler/bin/LinuxManaged/release/LinuxManaged.dll"
         subprocess.run([dotnet, str(patcher), str(mobile_managed), str(managed)], check=True)
+        install_desktop(managed, dotnet)
         launcher = build_dir / "Fireman.sh"
         shutil.copyfile(Path(__file__).with_name("Fireman.sh"), launcher)
         launcher.chmod(0o755)

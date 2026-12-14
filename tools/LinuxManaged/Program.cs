@@ -1,6 +1,12 @@
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
+if (args.Length == 3 && args[0] == "--desktop")
+{
+    DesktopPatch.Install(args[1], args[2]);
+    return 0;
+}
+
 if (args.Length != 2)
 {
     Console.Error.WriteLine("Usage: LinuxManaged <original-managed-dir> <output-managed-dir>");
