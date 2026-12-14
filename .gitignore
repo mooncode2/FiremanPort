@@ -12,7 +12,9 @@ bin/
 obj/
 __pycache__/
 .fireman-build-*/
+.magma-build-*/
 /dist/linux-rebuilt/
+/dist/ports/
 *.apk
 *.ipa
 *.log
