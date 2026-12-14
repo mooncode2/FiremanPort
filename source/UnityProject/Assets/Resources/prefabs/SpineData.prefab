@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &147589
+GameObject:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_Component:
+  - 4: {fileID: 479954}
+  - 114: {fileID: 11409266}
+  m_Layer: 0
+  m_Name: SpineData
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &479954
+Transform:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 147589}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 0
+--- !u!114 &11409266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 147589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5f83e60e20dc69346be80e3f737edea, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  dataDoc: {fileID: 11400000, guid: 065939e4f18f27f429036bd65261878d, type: 2}
+  koalaHome: {fileID: 11400000, guid: fad18a2a6d39c854b8dc8dd9e3f952d4, type: 2}
+  dataCoin: {fileID: 11400000, guid: d2140879b6d00c9448f473c98b9b925d, type: 2}
+  dataTalky: {fileID: 11400000, guid: 339848431c9a1e641bee812c8755843c, type: 2}
+  dataTank: {fileID: 11400000, guid: a263b23b0809abb4aa343cc8a2002a55, type: 2}
+  dataPet1: {fileID: 11400000, guid: 30f7418eea11b9045b63c2343177ecba, type: 2}
+  dataPet2: {fileID: 11400000, guid: 9a753c6abff3a464a857746e9978433d, type: 2}
+  dataPet3: {fileID: 11400000, guid: 006b88eb5401797418cd44a284a249e7, type: 2}
+  dataPet4: {fileID: 11400000, guid: ffd57bb1eb788334f8871c1e7a7da69b, type: 2}
+  dataPet5: {fileID: 11400000, guid: 135f387566635c24bbe5578cb1c93f08, type: 2}
+  dataPet6: {fileID: 11400000, guid: 9dda2b3ddbc7cfb4aaba1bf73b2ec5ad, type: 2}
+  dataPet7: {fileID: 11400000, guid: 5ffa52d65a545d249a51f9ebd5171e3b, type: 2}
+  dataPet8: {fileID: 11400000, guid: d1f68c00a0b75bb468a28c4a953c5862, type: 2}
+  dataEnnemi1: {fileID: 11400000, guid: c4db1c0575e8c0240bcb50261da6f296, type: 2}
+  dataEnnemi2: {fileID: 11400000, guid: 560ba443d80bac148ae18936f36ac20a, type: 2}
+  dataEnnemi3: {fileID: 11400000, guid: a0ce1a4c07972e24fb7a57479b2c4f58, type: 2}
+  dataEnnemi5: {fileID: 11400000, guid: 703cacaf8486ca44998ef63ebfcee947, type: 2}
+  dataEnnemi6: {fileID: 11400000, guid: b78672d4b5e577e4d8959f17b08b3122, type: 2}
+  dataFireman: {fileID: 11400000, guid: 6ea618c83ff38f448bbd8bfa29835b04, type: 2}
+  dataProjectile: {fileID: 11400000, guid: 347d3509e99988f42ae520dc47e54b61, type: 2}
+--- !u!1001 &100100000
+Prefab:
+  serializedVersion: 2
+  m_ObjectHideFlags: 1
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+  m_ParentPrefab: {fileID: 0}
+  m_RootGameObject: {fileID: 147589}
+  m_IsPrefabParent: 1

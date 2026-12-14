@@ -1,0 +1,7 @@
+public enum AdType
+{
+	BANNER = 1,
+	SQUARE,
+	LEADERBOARD,
+	LARGEBANNER
+}

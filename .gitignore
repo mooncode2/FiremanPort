@@ -1,0 +1,18 @@
+# Unity import and editor caches
+/source/UnityProject/Library/
+/source/UnityProject/Temp/
+/source/UnityProject/Logs/
+/source/UnityProject/Obj/
+/source/UnityProject/UserSettings/
+/source/UnityProject/*.csproj
+/source/UnityProject/*.sln
+
+# Local build intermediates
+bin/
+obj/
+__pycache__/
+.fireman-build-*/
+/dist/linux-rebuilt/
+*.apk
+*.ipa
+*.log

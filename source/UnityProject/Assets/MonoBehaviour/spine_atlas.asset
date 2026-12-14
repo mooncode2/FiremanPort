@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a019f71ad6c2852bafe2a478ef30b892, type: 3}
+  m_Name: spine_atlas
+  m_EditorClassIdentifier:
+  atlasFile: {fileID: 4900000, guid: 267345ac3901a0b4ead64f35f175e584, type: 3}
+  material: {fileID: 2100000, guid: e625f766ebccc0443b87755dddf64731, type: 2}
