@@ -1,6 +1,12 @@
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 
+if (args.Length == 3 && args[0] is "--desktop" or "--desktop-mac")
+{
+    DesktopPatch.Apply(args[1], args[2], args[0] == "--desktop-mac");
+    return 0;
+}
+
 if (args.Length != 2)
 {
     Console.Error.WriteLine("Usage: LinuxManaged <original-managed-dir> <output-managed-dir>");

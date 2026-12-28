@@ -2,6 +2,7 @@
 """Build Fireman Linux x86-64 from the iOS data and compatible Mono assemblies."""
 
 import argparse
+import os
 import re
 import shutil
 import struct
@@ -221,6 +222,8 @@ def build(ipa_path, apk_path, player, output, dotnet):
                         "--artifacts-path", str(work / "compiler"), "-p:NuGetAudit=false"], check=True)
         patcher = work / "compiler/bin/LinuxManaged/release/LinuxManaged.dll"
         subprocess.run([dotnet, str(patcher), str(mobile_managed), str(managed)], check=True)
+        subprocess.run([str(Path(__file__).with_name("build_desktop.sh")), str(managed)],
+                       env={**os.environ, "DOTNET": dotnet}, check=True)
         launcher = build_dir / "Fireman.sh"
         shutil.copyfile(Path(__file__).with_name("Fireman.sh"), launcher)
         launcher.chmod(0o755)

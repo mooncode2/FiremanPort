@@ -1,0 +1,80 @@
+using UnityEngine;
+
+public sealed partial class FiremanDesktop
+{
+    int stage;
+    readonly System.Collections.Generic.List<float> timings = new System.Collections.Generic.List<float>();
+    void Trace(string s)
+    {
+        string path = System.Environment.GetEnvironmentVariable("HOME") + "/pair.txt";
+        using (var w = new System.IO.StreamWriter(System.IO.File.Create(path))) w.WriteLine(s);
+    }
+    float started, initial, moved;
+    bool sawShot, sawJump, switched, reverse;
+    int beforeSwitch;
+    bool TestHeld(int i)
+    {
+        float t = Now - started;
+        return Guest && stage == 3 && ((i == 0 && t > 3.35f && t < 3.7f) || (i == 1 && t < .65f) ||
+            (i == 4 && t > .2f && t < .35f) || (i == 5 && t > .85f && t < 1.3f));
+    }
+
+    void PairTest()
+    {
+        Application.runInBackground = true;
+        if (stage < 4 && Time.frameCount % 60 == 0) Trace("STATUS " + stage + " " + page + " " + notice + " " + playing + " " + waiting + " " + loading + " " + (Game == null ? "-" : Game.Status.ToString()));
+        if (stage == 0 && MenuScene != null && Now > 2)
+        {
+            Show(Page.Lobby);
+            Connect(System.Environment.GetEnvironmentVariable("PAIR") == "guest" ? "127.0.0.1" : null);
+            stage++;
+        }
+        if (link == null) return;
+        if (stage == 1 && link.ready && link.UdpActive(Now))
+        {
+            stage++;
+            if (!Guest)
+            {
+                ChooseTogether();
+                Edit(FireMap.Example(), "LAN test");
+                PlayMap(map, Page.Editor);
+            }
+        }
+        if (stage == 2 && playing && !loading && !waiting && Game.Status == GameManager.RUNNING)
+        {
+            started = Now;
+            initial = GameManager.pompiers[1].transform.localPosition.x;
+            stage++;
+        }
+        if (stage != 3) return;
+        float x = GameManager.pompiers[1].transform.localPosition.x;
+        moved = Mathf.Max(moved, Mathf.Abs(x - initial));
+        int input = Guest ? Buttons() : RemoteButtons;
+        sawShot |= (input & 32) != 0;
+        sawJump |= (input & 16) != 0;
+        if (!switched && Now - started > 3)
+        {
+            if (!link.UdpActive(Now)) return;
+            switched = true;
+            beforeSwitch = Guest ? lastTimed : inputSequence;
+            if (Guest) link.DisableUdpForTest();
+        }
+        if (switched && !link.UdpActive(Now)) reverse |= (input & 1) != 0;
+        if (Now - started > 5)
+        {
+            timings.Sort();
+            string stats = timings.Count == 0 ? "" : " n=" + timings.Count +
+                " p50ms=" + timings[timings.Count / 2] + " p95ms=" + timings[timings.Count * 95 / 100];
+            Trace("PAIR " + (Guest ? "guest" : "host") + " moved=" + moved + " x=" + x +
+                " jump=" + sawJump + " shot=" + sawShot + " fallback=" + reverse +
+                " udpAck=" + beforeSwitch + " tcpAck=" + ((Guest ? lastTimed : inputSequence) - beforeSwitch) + stats);
+            stage++;
+        }
+    }
+}
+
+
+internal sealed partial class LanLink
+{
+    public void DisableUdpForTest() { CloseUdp(); }
+}

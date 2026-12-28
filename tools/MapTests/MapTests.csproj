@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Desktop/FireMap.cs" />
+    <Compile Include="../Desktop/DesktopText.cs" />
+    <Compile Include="../Desktop/MovementPrediction.cs" />
+    <Compile Include="../Desktop/MotionInput.cs" />
+    <Compile Include="../Desktop/PickupLedger.cs" />
+  </ItemGroup>
+</Project>
